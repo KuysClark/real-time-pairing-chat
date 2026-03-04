@@ -13,10 +13,12 @@ import { Routes, Route, Navigate } from "react-router-dom"
 import { axiosInstance } from './lib/axios'
 import { useAuthStore } from './store/useAuthStore'
 import { Loader } from "lucide-react"
+import { Toaster } from "react-hot-toast"
+
 
 const App = () => {
   const { authUser, checkAuth, isCheckingAuth } = useAuthStore();// kunin mga key na need sa zustand file mo 
-
+ 
   useEffect(() => {
     checkAuth();//kunin ang checkAuth sa useAuthStore para tignan kung sino naka login
   }, [checkAuth]);//purpose nito is to trigger again the checkAuth if may changes
@@ -51,6 +53,7 @@ const App = () => {
         <Route path="/verifyFP" element={<VerifyFP />} />
         <Route path="/changePassword" element={<ChangePW />} />
       </Routes>
+      <Toaster/>
     </div>
   );
 }
