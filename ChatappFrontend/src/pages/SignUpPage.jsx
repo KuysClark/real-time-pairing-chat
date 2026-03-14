@@ -4,6 +4,7 @@ import { MessageSquare, User, Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-re
 import { Link, useNavigate } from "react-router-dom"; // for link and navigation
 import AuthImagePattern from "../components/AuthImagePattern"; // right side image pattern
 import toast from "react-hot-toast"; // hot toast for notification if success ang sending or not
+import logo from '../../src/assets/chat.png'; // Import muna
 
 const SignUpPage = () => {
   
@@ -48,19 +49,20 @@ const SignUpPage = () => {
     if (!validateForm()) return; //purpose nito is to trigger yung validateForm
                                  // if true huwag pumasok sa statement, if false labas na sa handlesubmit
 
-    // Remove spaces from fullName for username
+    // Remove spaces from userName for username
     const usernameForBackend = formData.userName.replace(/\s+/g, '');
     
     const backendData = {
       username: usernameForBackend,
       email: formData.email,
       password: formData.password
-    };
+    }; // Data Transfer Object sa new variable, bale ito na yung data na isesend sa backend
 
     console.log('Sending to backend (no spaces):', {
       ...backendData,
       password: '***'
-    });
+    });// i console lag ang isesend sa backend then overide ng dodot yung password, para di makita ang password sa log, for debugging purposes
+
 
     try {
       const result = await signup(backendData);
@@ -68,14 +70,12 @@ const SignUpPage = () => {
       
       // I-save ang email para magamit sa verification page
       localStorage.setItem('pendingVerificationEmail', formData.email);
-      
-      toast.success('Verification code sent to your email!');
+ 
       
       // Redirect to verification page (HINDI auto-login)
       navigate('/verify');
     } catch (error) {
-      console.log('❌ Signup failed:', error);
-      toast.error(error.response?.data?.message || 'Signup failed');
+      console.log('Signup failed:', error);
     }
   };
 
@@ -91,7 +91,7 @@ const SignUpPage = () => {
           <div className="text-center mb-8">
             <div className="flex flex-col items-center gap-2 group">
               <div className="size-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                <MessageSquare className="size-6 text-primary" />
+                <img src={logo} alt="Logo" className="w-full h-full object-contain" />
               </div>
               <h1 className="text-2xl font-bold mt-2">Create Account</h1>
               <p className="text-base-content/60">

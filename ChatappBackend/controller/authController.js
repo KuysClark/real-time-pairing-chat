@@ -67,15 +67,16 @@ exports.signup = async (req,res) =>{
     }
 };
 
-exports.signin = async (req, res) =>{
-    const {email, password} = req.body;
-    try{
-        const {error, value} = signinSchema.validate({email, password});
+// BACKEND - authController.js - SIGNIN FUNCTION
+exports.signin = async (req, res) => {
+    const { email, password } = req.body;
+    try {
+        const { error, value } = signinSchema.validate({ email, password });
 
-        if (error){
+        if (error) {
             return res
                 .status(400)
-                .json({success: false, message:error.details[0].message})
+                .json({ success: false, message: error.details[0].message })
         }
 
         const checkUser = await pool.query(
@@ -83,38 +84,62 @@ exports.signin = async (req, res) =>{
             [email]
         );
 
-        if(checkUser.rowCount === 0){
+        if (checkUser.rowCount === 0) {
             return res
                 .status(400)
-                .json({success: false, message: "User does not exist"})
+                .json({ success: false, message: "User does not exist" })
         }
 
         const result = await doHashValidation(password, checkUser.rows[0].password_hash)
-        if (!result){
+        if (!result) {
             return res
                 .status(400)
-                .json({success:false, message:'password incorrect'})
+                .json({ success: false, message: 'password incorrect' })
         }
 
+        // 🔴 ITO ANG PROBLEMA - DAPAT NANDITO ANG VERIFICATION CHECK
+        let isVerified = checkUser.rows[0].is_verified;
+        
+        if (typeof isVerified === 'string') {
+            isVerified = isVerified === 't' || isVerified === 'true' || isVerified === '1';
+        }
+        
+        // ✅ DAPAT BAGO GUMAWA NG TOKEN
+        if (!isVerified) {
+            return res.status(403).json({
+                success: false,
+                message: 'Please verify your email first. Check your inbox for the verification code.',
+                needsVerification: true
+            });
+        }
+
+        // ✅ Pag verified na, saka lang gagawa ng token
         const token = jwt.sign({
             userId: checkUser.rows[0].id,
             email: checkUser.rows[0].email,
-            verified: checkUser.rows[0].is_verified,
+            isVerified: isVerified,
         },
         process.env.TOKEN_SECRET
     )
 
         res.cookie('Authorization', 'Bearer ' + token, {
-            expires: new Date(Date.now() + 8 * 3600000 ),
-            httpOnly: process.env.NODE_ENV === 'production', 
-            secure: process.env.NODE_ENV === 'production'}).json({
-                success:true,
-                token,
-                message: 'logged in successfully'
-            })    
-    } catch(error){
+            expires: new Date(Date.now() + 8 * 3600000),
+            httpOnly: process.env.NODE_ENV === 'production',
+            secure: process.env.NODE_ENV === 'production'
+        }).json({
+            success: true,
+            token,
+            message: 'logged in successfully'
+        })
+    } catch (error) {
         console.log(`may error sa signin: ${error}`)
-}}
+        // 🔴 DAPAT MAY 500 ERROR RESPONSE
+        return res.status(500).json({
+            success: false,
+            message: 'Server error'
+        });
+    }
+}
 
 exports.signout = async (req,res) =>{
     const {email} = req.body

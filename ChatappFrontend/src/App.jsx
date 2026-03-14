@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import Navbar from "./components/Navbar"
 
+
 import HomePage from "./pages/HomePage"
 import SignUpPage from "./pages/SignUpPage"
 import VerifyUserPage from "./pages/VerifyUserPage"

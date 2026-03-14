@@ -2,9 +2,10 @@
 import axios from 'axios';
 
 export const axiosInstance = axios.create({
-    baseURL: "http://localhost:3000/api",  // ✅ Dapat 5000, hindi 3000
-    withCredentials: true,                  // ✅ Dapat true para sa cookies
+    baseURL: "http://localhost:3000/api",  // Backend URL
     timeout: 10000,
+    // ❌ WITHCREDENTIALS = FALSE - dahil token-based ka
+    // withCredentials: true,  // COMMENT OUT OR REMOVE
 });
 
 // Request interceptor
@@ -14,14 +15,16 @@ axiosInstance.interceptors.request.use(
             method: config.method?.toUpperCase(),
             url: config.url,
             baseURL: config.baseURL,
-            fullURL: `${config.baseURL}${config.url}`,
-            withCredentials: config.withCredentials
+            fullURL: `${config.baseURL}${config.url}`
         });
         
-        // Kung may token sa localStorage (optional, kasi naka-cookies ka na)
+        // ✅ KUNIN ANG TOKEN SA LOCALSTORAGE
         const token = localStorage.getItem('token');
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
+            console.log('✅ Token added to request headers');
+        } else {
+            console.log('❌ No token found in localStorage');
         }
         
         return config;
@@ -50,6 +53,8 @@ axiosInstance.interceptors.response.use(
         // 401 Unauthorized - token expired or invalid
         if (error.response?.status === 401) {
             console.log('🔐 Session expired - please login again');
+            // Remove invalid token
+            localStorage.removeItem('token');
             // Optionally redirect to login
             // window.location.href = '/login';
         }
